@@ -102,6 +102,7 @@ public fun OldgeInputChip(
     icon: ImageVector? = null,
 ) {
     val c = OldgeTheme.colors
+    val source = remember { MutableInteractionSource() }
     CompositionLocalProvider(LocalOldgeContentColor provides c.onPill) {
         Row(
             modifier
@@ -116,36 +117,25 @@ public fun OldgeInputChip(
         ) {
             if (icon != null) OldgeIcon(icon, contentDescription = null, size = ICON)
             ChipLabel(text, c.onPill)
-            ChipRemoveButton(onRemove, removeLabel)
+            // Two boxes: the outer one is the 44 dp touch zone, the inner one the 22 dp disc it is
+            // pressed through, so the press is drawn on the disc while the zone stays the square.
+            Box(
+                Modifier
+                    .oldgeHitArea(X_REACH, X_REACH)
+                    .semantics { contentDescription = removeLabel }
+                    .clickable(source, indication = null, role = Role.Button, onClick = onRemove)
+                    .padding(X_REACH),
+            ) {
+                Box(
+                    Modifier
+                        .size(X_SIZE)
+                        .background(X_FILL, CircleShape)
+                        .indication(source, OldgeIndication(CircleShape, flash = false, ringOffset = X_RING_OFFSET)),
+                    contentAlignment = Alignment.Center,
+                ) { OldgeIcon(OldgeIcons.Close, contentDescription = null, size = X_ICON) }
+            }
         }
     }
-}
-
-/**
- * The input chip's remove button: a 22 dp disc, pressable over the 44 dp round it.
- *
- * `clickable` comes before the padding and the disc's shape on purpose — the touch zone is the
- * larger square, not the disc — and the press is drawn on the disc by `indication`, which follows
- * the shape.
- */
-@Suppress("ktlint:compose:modifier-clickable-order", "the touch zone is the 44 dp round the disc, not the disc")
-@Composable
-private fun ChipRemoveButton(
-    onRemove: () -> Unit,
-    removeLabel: String,
-) {
-    val source = remember { MutableInteractionSource() }
-    Box(
-        Modifier
-            .oldgeHitArea(X_REACH, X_REACH)
-            .semantics { contentDescription = removeLabel }
-            .clickable(source, indication = null, role = Role.Button, onClick = onRemove)
-            .padding(X_REACH)
-            .size(X_SIZE)
-            .background(X_FILL, CircleShape)
-            .indication(source, OldgeIndication(CircleShape, flash = false, ringOffset = X_RING_OFFSET)),
-        contentAlignment = Alignment.Center,
-    ) { OldgeIcon(OldgeIcons.Close, contentDescription = null, size = X_ICON) }
 }
 
 /**
