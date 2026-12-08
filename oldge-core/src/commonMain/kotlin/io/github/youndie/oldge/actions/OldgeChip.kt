@@ -23,6 +23,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.movableContentOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -116,17 +117,23 @@ public fun OldgeInputChip(
         ) {
             if (icon != null) OldgeIcon(icon, contentDescription = null, size = ICON)
             ChipLabel(text, c.onPill)
+            // Two boxes: the outer one is the 44 dp touch zone, the inner one the 22 dp disc it is
+            // pressed through, so the press is drawn on the disc while the zone stays the square.
             Box(
                 Modifier
                     .oldgeHitArea(X_REACH, X_REACH)
                     .semantics { contentDescription = removeLabel }
                     .clickable(source, indication = null, role = Role.Button, onClick = onRemove)
-                    .padding(X_REACH)
-                    .size(X_SIZE)
-                    .background(X_FILL, CircleShape)
-                    .indication(source, OldgeIndication(CircleShape, flash = false, ringOffset = X_RING_OFFSET)),
-                contentAlignment = Alignment.Center,
-            ) { OldgeIcon(OldgeIcons.Close, contentDescription = null, size = X_ICON) }
+                    .padding(X_REACH),
+            ) {
+                Box(
+                    Modifier
+                        .size(X_SIZE)
+                        .background(X_FILL, CircleShape)
+                        .indication(source, OldgeIndication(CircleShape, flash = false, ringOffset = X_RING_OFFSET)),
+                    contentAlignment = Alignment.Center,
+                ) { OldgeIcon(OldgeIcons.Close, contentDescription = null, size = X_ICON) }
+            }
         }
     }
 }
@@ -144,6 +151,9 @@ public fun OldgeChipGroup(
     content: @Composable () -> Unit,
 ) {
     val gap = OldgeTheme.spacing.space2
+    // One composition of the slot whichever layout holds it: switching [scroll] moves the chips
+    // with their state (a selection mid-animation, a remembered source) instead of starting it over.
+    val chips = remember(content) { movableContentOf(content) }
     val group =
         modifier.semantics {
             contentDescription = label
@@ -154,14 +164,14 @@ public fun OldgeChipGroup(
         Row(
             group.horizontalScroll(rememberScrollState()).padding(vertical = SCROLL_PADDING),
             horizontalArrangement = Arrangement.spacedBy(gap),
-        ) { content() }
+        ) { chips() }
     } else {
         FlowRow(
             group,
             horizontalArrangement = Arrangement.spacedBy(gap),
             verticalArrangement = Arrangement.spacedBy(gap),
         ) {
-            content()
+            chips()
         }
     }
 }
