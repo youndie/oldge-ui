@@ -48,10 +48,13 @@ class EdgeClippingTest {
         runComposeUiTest {
             setContent { Phone(OldgeSkin.Toxic, fontScale) { screen(Modifier.size(width.dp, height.dp)) } }
             val results = mutableListOf<TextLayoutResult>()
-            onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.GetTextLayoutResult), useUnmergedTree = true)
-                .fetchSemanticsNodes()
-                .forEach { it.config[SemanticsActions.GetTextLayoutResult].action?.invoke(results) }
-            check(results.size > 10) { "only ${results.size} texts found: the check would pass over nothing" }
+            val laidOut =
+                onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.GetTextLayoutResult), useUnmergedTree = true)
+                    .fetchSemanticsNodes()
+                    .count { it.config[SemanticsActions.GetTextLayoutResult].action?.invoke(results) == true }
+            check(results.size > 10) {
+                "only ${results.size} texts found ($laidOut nodes laid out): the check would pass over nothing"
+            }
             cut = results.filter { it.isCut() }.map { it.layoutInput.text.text }.toSet()
         }
         return cut
