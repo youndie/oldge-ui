@@ -88,7 +88,7 @@ class SwitchSliderBehaviourTest {
                             999,
                         ),
                     ),
-                ).performSemanticsAction(SemanticsActions.SetProgress) { it(0.25f) }
+                ).performSemanticsAction(SemanticsActions.SetProgress) { assertTrue(it(0.25f)) }
             assertEquals(0.25f, v)
         }
 
