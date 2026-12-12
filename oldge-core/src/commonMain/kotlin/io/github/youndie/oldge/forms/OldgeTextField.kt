@@ -12,9 +12,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicSecureTextField
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldDecorator
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextObfuscationMode
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -33,8 +37,6 @@ import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -114,6 +116,7 @@ public fun OldgeTextField(
     val source = interactionSource ?: remember { MutableInteractionSource() }
     val focused by source.collectIsFocusedAsState()
     var shown by remember { mutableStateOf(false) }
+    val field = rememberControlledText(value, onValueChange)
     val multiline = lines > 1
     val shape = RoundedCornerShape(OldgeRadii.xs)
     val textStyle = type.body.copy(color = c.ink)
@@ -163,40 +166,21 @@ public fun OldgeTextField(
                 // box aligns to `flex-start`, so the icon sits at its top.
                 OldgeIcon(icon, contentDescription = null, size = ICON, tint = c.inkMuted)
             }
-            BasicTextField(
-                value = value,
-                onValueChange = onValueChange,
-                modifier =
-                    Modifier
-                        .weight(1f)
-                        .semantics {
-                            contentDescription = label
-                            if (error != null) error(error)
-                        },
-                enabled = enabled,
-                readOnly = readOnly,
-                textStyle = textStyle,
-                keyboardOptions =
-                    if (reveal && keyboardOptions == KeyboardOptions.Default) {
-                        KeyboardOptions(keyboardType = KeyboardType.Password)
-                    } else {
-                        keyboardOptions
-                    },
-                keyboardActions = keyboardActions,
-                singleLine = !multiline,
-                minLines = lines,
-                maxLines = lines,
-                visualTransformation =
-                    if (reveal &&
-                        !shown
-                    ) {
-                        PasswordVisualTransformation()
-                    } else {
-                        VisualTransformation.None
-                    },
-                interactionSource = source,
-                cursorBrush = SolidColor(c.ink),
-                decorationBox = { inner ->
+            val fieldModifier =
+                Modifier
+                    .weight(1f)
+                    .semantics {
+                        contentDescription = label
+                        if (error != null) error(error)
+                    }
+            val fieldKeyboard =
+                if (reveal && keyboardOptions == KeyboardOptions.Default) {
+                    KeyboardOptions(keyboardType = KeyboardType.Password)
+                } else {
+                    keyboardOptions
+                }
+            val decorator =
+                TextFieldDecorator { inner ->
                     // `.og-field__input { padding: 11px 0; min-height: 42px }`.
                     val line = with(LocalDensity.current) { textStyle.lineHeight.toDp() }
                     val padY =
@@ -223,8 +207,44 @@ public fun OldgeTextField(
                             }
                         }
                     }
-                },
-            )
+                }
+            if (reveal) {
+                // A password: masked with the bullet the old visual transformation drew, all of it
+                // hidden at once rather than the last letter typed shown for a moment.
+                BasicSecureTextField(
+                    state = field.state,
+                    modifier = fieldModifier,
+                    enabled = enabled,
+                    inputTransformation = field.input,
+                    textStyle = textStyle,
+                    keyboardOptions = fieldKeyboard,
+                    onKeyboardAction = keyboardActionHandler(keyboardActions, fieldKeyboard.imeAction),
+                    interactionSource = source,
+                    cursorBrush = SolidColor(c.ink),
+                    decorator = decorator,
+                    textObfuscationMode = if (shown) TextObfuscationMode.Visible else TextObfuscationMode.Hidden,
+                )
+            } else {
+                BasicTextField(
+                    state = field.state,
+                    modifier = fieldModifier,
+                    enabled = enabled,
+                    readOnly = readOnly,
+                    inputTransformation = field.input,
+                    textStyle = textStyle,
+                    keyboardOptions = fieldKeyboard,
+                    onKeyboardAction = keyboardActionHandler(keyboardActions, fieldKeyboard.imeAction),
+                    lineLimits =
+                        if (multiline) {
+                            TextFieldLineLimits.MultiLine(minHeightInLines = lines, maxHeightInLines = lines)
+                        } else {
+                            TextFieldLineLimits.SingleLine
+                        },
+                    interactionSource = source,
+                    cursorBrush = SolidColor(c.ink),
+                    decorator = decorator,
+                )
+            }
             if (reveal) {
                 OldgeOrbButton(
                     if (shown) OldgeIcons.EyeOff else OldgeIcons.Eye,

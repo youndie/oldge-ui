@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.sp
 import io.github.youndie.oldge.actions.OldgeOrbButton
 import io.github.youndie.oldge.actions.OldgeOrbSize
 import io.github.youndie.oldge.actions.OldgeOrbTone
+import io.github.youndie.oldge.forms.rememberControlledText
 import io.github.youndie.oldge.icons.OldgeIcons
 import io.github.youndie.oldge.material.CssBackground
 import io.github.youndie.oldge.material.bezel
@@ -78,6 +79,8 @@ public fun OldgeComposer(
         if (value == null) own = v
         onValueChange(v)
     }
+
+    val field = rememberControlledText(text) { set(it) }
 
     fun send() {
         if (text.isBlank()) return
@@ -125,8 +128,8 @@ public fun OldgeComposer(
             contentAlignment = Alignment.CenterStart,
         ) {
             BasicTextField(
-                value = text,
-                onValueChange = { set(it) },
+                state = field.state,
+                inputTransformation = field.input,
                 modifier =
                     Modifier
                         .fillMaxWidth()
@@ -141,7 +144,7 @@ public fun OldgeComposer(
                 textStyle = style,
                 interactionSource = source,
                 cursorBrush = SolidColor(c.ink),
-                decorationBox = { inner ->
+                decorator = { inner ->
                     Box(Modifier.padding(vertical = INPUT_PADDING)) {
                         if (text.isEmpty()) OldgeText(placeholder, style = style.copy(color = c.inkMuted), maxLines = 1)
                         // At least one line tall, as the textarea's content box is (B-17's 19 px line), and

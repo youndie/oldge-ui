@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -84,6 +85,7 @@ public fun OldgeSearchBar(
         if (value == null) own = v
         onValueChange(v)
     }
+    val field = rememberControlledText(text) { set(it) }
     val source = interactionSource ?: remember { MutableInteractionSource() }
     val focused by source.collectIsFocusedAsState()
     // `og-wiggle` over `dur-slow` on `ease-out` each time the bar takes focus.
@@ -127,8 +129,8 @@ public fun OldgeSearchBar(
             tint = if (focused) c.ink else c.inkMuted,
         )
         BasicTextField(
-            value = text,
-            onValueChange = { set(it) },
+            state = field.state,
+            inputTransformation = field.input,
             modifier =
                 Modifier
                     .weight(1f)
@@ -141,10 +143,10 @@ public fun OldgeSearchBar(
                         }
                     }.semantics { contentDescription = label ?: placeholder },
             textStyle = style,
-            singleLine = true,
+            lineLimits = TextFieldLineLimits.SingleLine,
             interactionSource = source,
             cursorBrush = SolidColor(c.ink),
-            decorationBox = { inner ->
+            decorator = { inner ->
                 // `min-height: 44px`, the text centred in it; at least a line tall (B-17's 19 px line).
                 val line = with(LocalDensity.current) { style.lineHeight.toDp() }
                 // An `<input>`'s own padding, `1px 2px` from the browser's style sheet, sets the text in.
