@@ -454,12 +454,6 @@ public final class io/github/youndie/oldge/icons/OldgeIcons {
 	public final fun getWarn ()Landroidx/compose/ui/graphics/vector/ImageVector;
 }
 
-public final class io/github/youndie/oldge/material/ComposableSingletons$MaterialsKt {
-	public static final field INSTANCE Lio/github/youndie/oldge/material/ComposableSingletons$MaterialsKt;
-	public fun <init> ()V
-	public final fun getLambda$71725517$io_github_youndie_oldge_core ()Lkotlin/jvm/functions/Function2;
-}
-
 public final class io/github/youndie/oldge/material/OldgeGloss {
 	public static final field $stable I
 	public synthetic fun <init> (JLandroidx/compose/ui/graphics/Color;JLkotlin/jvm/internal/DefaultConstructorMarker;)V

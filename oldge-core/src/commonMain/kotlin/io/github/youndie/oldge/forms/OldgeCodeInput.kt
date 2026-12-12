@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -78,18 +79,20 @@ public fun OldgeCodeInput(
     val source = interactionSource ?: remember { MutableInteractionSource() }
     val focused by source.collectIsFocusedAsState()
     val code = value.filter { it.isDigit() }.take(length)
+    val field =
+        rememberControlledText(code) { raw ->
+            val next = raw.filter { it.isDigit() }.take(length)
+            onValueChange(next)
+            if (next.length == length && next != code) onComplete(next)
+        }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(FIELD_GAP)) {
         // The control's own node says the label; the visible one would say it a second time (B-81).
         FieldLabel(label, Modifier.clearAndSetSemantics {})
         Box {
             Cells(code, length, focused, error != null)
             BasicTextField(
-                value = code,
-                onValueChange = { raw ->
-                    val next = raw.filter { it.isDigit() }.take(length)
-                    onValueChange(next)
-                    if (next.length == length && next != code) onComplete(next)
-                },
+                state = field.state,
+                inputTransformation = field.input,
                 modifier =
                     Modifier
                         .matchParentSize()
@@ -100,7 +103,7 @@ public fun OldgeCodeInput(
                             if (error != null) error(error)
                         },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
-                singleLine = true,
+                lineLimits = TextFieldLineLimits.SingleLine,
                 interactionSource = source,
                 cursorBrush = SolidColor(Color.Transparent),
             )
