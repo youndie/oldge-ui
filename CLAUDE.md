@@ -106,6 +106,11 @@ make check          # the documentation gate (docs-bootstrap checkers)
 ./gradlew check     # the code gate: tests, ktlint, viddikVerify, the token --check
 ```
 
+**Mutation testing** (kaputt, through sborka's `io.github.youndie.sborka.mutation`) is wired on `oldge-core` and inert
+until `mutationTest` is named: `./gradlew --no-configuration-cache :oldge-core:mutationTest -Pmutation.targets=desktop`
+mutates the lines changed since `origin/main`; `-Pmutation.since=<rev>` moves the base and
+`-Pmutation.target=<glob>,<glob>` narrows it to files. `@Composable` bodies are not mutated.
+
 `check` includes `checkKotlinAbi` (B-45). A change to the public API is recorded with
 `./gradlew :oldge-core:updateKotlinAbi` in the same commit, and the diff in `oldge-core/api/` is
 read as part of the review. It is never re-recorded just to make `check` green.
